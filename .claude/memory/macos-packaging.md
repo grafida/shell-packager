@@ -8,7 +8,9 @@ Read before touching `src/Macos/`, Mach-O inspection, code signing / notarisatio
   with its payload still appended, which is refused (signing it corrupts the PHAR). Both real pins
   end exactly at their last segment; `MachOTest` checks that on CI. `LSMinimumSystemVersion` is
   `InfoPlist::MINIMUM_SYSTEM_VERSION` (12.0, the shell's floor) and every binary's minos must be
-  within it. `Info.plist` keys the packager computes are an error in `macos.infoPlist`.
+  within it. `Info.plist` keys the packager computes are an error in `macos.infoPlist`, except
+  `CFBundleName` (the app-menu title): the whole manifest title, never cut to Apple's old 15-character
+  guideline (modern macOS shows longer names), unless the app sets a shorter one.
 - **Signing identity and notary profile come from the environment** (`MACOS_SIGN_IDENTITY`,
   `MACOS_NOTARY_PROFILE`), never an app's repository. Without the identity everything is signed ad
   hoc, but **always with the hardened runtime**, so a local build behaves like the notarised one.

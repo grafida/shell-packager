@@ -19,12 +19,16 @@ use Grafida\ShellPackager\PackagerException;
  * package must agree on, from the manifest (`id`, `title`), the app's version and the shell's
  * macOS floor; the app adds anything else as `macos.infoPlist` (ATS, the copyright, the category,
  * …). A computed key among the extras is an error: the app cannot, say, give the bundle an
- * identifier its manifest does not have.
+ * identifier its manifest does not have. The one exception is `CFBundleName` (the app-menu title),
+ * which is the whole title unless `macos.infoPlist` chooses a shorter one.
  */
 final class InfoPlist
 {
     /** The shell's floor (ADR 0001): the release binary is linked for it (`check-macos-binaries.sh`). */
     public const MINIMUM_SYSTEM_VERSION = '12.0';
+
+    /** Computed keys `macos.infoPlist` may set: the app's own choice wins. */
+    private const OVERRIDABLE = ['CFBundleName' => true];
 
     /** @return array<string, mixed> */
     public static function build(Config $config, string $version, bool $hasIcon): array
@@ -38,7 +42,7 @@ final class InfoPlist
         $macos    = $config->macos();
         $computed = [
             'CFBundleIdentifier'            => $config->appId,
-            'CFBundleName'                  => self::bundleName($config->title),
+            'CFBundleName'                  => $config->title,
             'CFBundleDisplayName'           => $config->title,
             'CFBundleExecutable'            => $macos->name,
             'CFBundleVersion'               => $version,
@@ -53,7 +57,7 @@ final class InfoPlist
             $computed['CFBundleIconFile'] = $macos->name;
         }
 
-        $clash = array_intersect_key($macos->infoPlist, $computed + ['CFBundleIconFile' => true]);
+        $clash = array_diff_key(array_intersect_key($macos->infoPlist, $computed + ['CFBundleIconFile' => true]), self::OVERRIDABLE);
 
         if ($clash !== []) {
             throw new PackagerException(
@@ -62,16 +66,15 @@ final class InfoPlist
             );
         }
 
-        $plist = $computed + $macos->infoPlist;
+        if (\array_key_exists('CFBundleName', $macos->infoPlist)
+            && (!\is_string($macos->infoPlist['CFBundleName']) || trim($macos->infoPlist['CFBundleName']) === '')) {
+            throw new PackagerException('macos.infoPlist.CFBundleName must be a non-empty string.');
+        }
+
+        $plist = array_replace($computed, $macos->infoPlist);
         ksort($plist);
 
         return $plist;
-    }
-
-    /** CFBundleName is limited to 15 characters by Apple's guidelines; the display name is not. */
-    private static function bundleName(string $title): string
-    {
-        return preg_match('/^.{0,15}/u', $title, $m) === 1 ? $m[0] : $title;
     }
 
     /** @param array<string, mixed> $plist */

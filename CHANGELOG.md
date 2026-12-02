@@ -1,3 +1,8 @@
+shell-packager 0.6.1
+================================================================================
++ `macos.infoPlist` may set `CFBundleName`, for an app-menu title shorter than the manifest's
+# [LOW] The macOS app menu showed a title longer than 15 characters cut short
+
 shell-packager 0.6.0
 ================================================================================
 ! The shell and launcher are pinned by version (`shell.version`, Composer syntax) in a committed `shell-package.lock`

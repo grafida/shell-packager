@@ -40,6 +40,25 @@ final class MacosConfigTest extends TestCase
         }
     }
 
+    /**
+     * The fixture's configuration with a manifest whose title is $title.
+     *
+     * @param array<string, mixed> $changes merged over the fixture's configuration
+     */
+    private static function loadTitled(string $title, array $changes): Config
+    {
+        $manifest = json_decode(Filesystem::read(Fixture::APP . '/shell.json'), true);
+        \assert(\is_array($manifest));
+        $name = 'shell.test-' . bin2hex(random_bytes(4)) . '.json';
+        Filesystem::write(Fixture::APP . '/' . $name, (string) json_encode(['title' => $title] + $manifest));
+
+        try {
+            return self::load(['manifest' => $name] + $changes);
+        } finally {
+            unlink(Fixture::APP . '/' . $name);
+        }
+    }
+
     public function testRuntimesAreGroupedByPlatform(): void
     {
         $config = self::load([]);
@@ -112,6 +131,37 @@ final class MacosConfigTest extends TestCase
     {
         $config = self::load(['macos' => ['infoPlist' => ['CFBundleIdentifier' => 'evil.other', 'LSMinimumSystemVersion' => '11.0']]]);
         $this->expectExceptionMessage('macos.infoPlist sets CFBundleIdentifier, LSMinimumSystemVersion, which the packager computes');
+        InfoPlist::build($config, '1.0', false);
+    }
+
+    public function testTheBundleNameIsTheWholeTitle(): void
+    {
+        $plist = InfoPlist::build(self::loadTitled('Packager Test Application', []), '1.0', false);
+
+        self::assertSame('Packager Test Application', $plist['CFBundleName']);
+        self::assertSame('Packager Test Application', $plist['CFBundleDisplayName']);
+    }
+
+    public function testTheAppMayChooseAShorterBundleName(): void
+    {
+        $config = self::loadTitled('Packager Test Application', ['macos' => ['infoPlist' => ['CFBundleName' => 'Packager']]]);
+        $plist  = InfoPlist::build($config, '1.0', true);
+
+        self::assertSame('Packager', $plist['CFBundleName']);
+        self::assertSame('Packager Test Application', $plist['CFBundleDisplayName']);
+    }
+
+    public function testAnEmptyBundleNameIsRefused(): void
+    {
+        $config = self::load(['macos' => ['infoPlist' => ['CFBundleName' => ' ']]]);
+        $this->expectExceptionMessage('macos.infoPlist.CFBundleName must be a non-empty string.');
+        InfoPlist::build($config, '1.0', false);
+    }
+
+    public function testOnlyTheBundleNameMayBeOverridden(): void
+    {
+        $config = self::load(['macos' => ['infoPlist' => ['CFBundleName' => 'Packager', 'CFBundleDisplayName' => 'Other', 'CFBundleIconFile' => 'x']]]);
+        $this->expectExceptionMessage('macos.infoPlist sets CFBundleDisplayName, CFBundleIconFile, which the packager computes');
         InfoPlist::build($config, '1.0', false);
     }
 
