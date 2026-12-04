@@ -27,8 +27,9 @@ final class Fixture
      * @param array<string, mixed>       $runtimes
      * @param array<string, mixed>       $linux
      * @param array<string, mixed>|false|null $shell
+     * @param array<string, mixed>       $manifest members merged over the fixture's shell.json (a temporary copy)
      */
-    public static function config(array $runtimes = [], array $linux = [], array|false|null $shell = null): Config
+    public static function config(array $runtimes = [], array $linux = [], array|false|null $shell = null, array $manifest = []): Config
     {
         $data = json_decode(Filesystem::read(self::APP . '/shell-package.json'), true);
         \assert(\is_array($data) && \is_array($data['linux']));
@@ -41,13 +42,27 @@ final class Fixture
             $data['shell'] = $shell;
         }
 
-        $path = self::APP . '/shell-package.test-' . bin2hex(random_bytes(4)) . '.json';
+        $suffix       = bin2hex(random_bytes(4));
+        $path         = self::APP . '/shell-package.test-' . $suffix . '.json';
+        $manifestPath = self::APP . '/shell.test-' . $suffix . '.json';
+
+        if ($manifest !== []) {
+            $base = json_decode(Filesystem::read(self::APP . '/shell.json'), true);
+            \assert(\is_array($base));
+            Filesystem::write($manifestPath, (string) json_encode(array_replace($base, $manifest)));
+            $data['manifest'] = 'shell.test-' . $suffix . '.json';
+        }
+
         Filesystem::write($path, (string) json_encode($data));
 
         try {
             return Config::load($path);
         } finally {
             unlink($path);
+
+            if ($manifest !== []) {
+                unlink($manifestPath);
+            }
         }
     }
 }

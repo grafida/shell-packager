@@ -57,6 +57,12 @@ final class InfoPlist
             $computed['CFBundleIconFile'] = $macos->name;
         }
 
+        // The manifest's deepLinks: LaunchServices opens the app for these schemes. Only then is the
+        // key computed (and a clash refused); an app without deep links may still set it itself.
+        if ($config->deepLinkSchemes !== []) {
+            $computed['CFBundleURLTypes'] = [['CFBundleURLName' => $config->appId, 'CFBundleURLSchemes' => $config->deepLinkSchemes]];
+        }
+
         $clash = array_diff_key(array_intersect_key($macos->infoPlist, $computed + ['CFBundleIconFile' => true]), self::OVERRIDABLE);
 
         if ($clash !== []) {

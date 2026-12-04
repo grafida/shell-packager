@@ -111,8 +111,10 @@ final class LinuxTarball
      */
     public static function desktopEntry(string $source, Config $config): string
     {
-        $forced = ['Exec' => $config->linuxName, 'Icon' => $config->appId, 'StartupWMClass' => $config->appId];
+        // With deep links the launcher is handed the URL (`%u`), and the entry claims the schemes.
+        $forced = ['Exec' => $config->linuxName . ($config->deepLinkSchemes === [] ? '' : ' %u'), 'Icon' => $config->appId, 'StartupWMClass' => $config->appId];
         $added  = $forced + ['Name' => $config->title, 'Type' => 'Application'];
+        $mime   = array_map(static fn (string $scheme): string => 'x-scheme-handler/' . $scheme, $config->deepLinkSchemes);
         $lines  = preg_split('/\r\n|\n|\r/', rtrim($source));
         $out    = [];
         $found  = false;
@@ -141,6 +143,12 @@ final class LinuxTarball
                 if (preg_match('/^([A-Za-z0-9-]+)\s*=/', $line, $m) === 1) {
                     $seen[$m[1]] = true;
                     $line        = isset($forced[$m[1]]) ? $m[1] . '=' . $forced[$m[1]] : $line;
+
+                    // The app's own MIME types stay; the schemes are added to them.
+                    if ($mime !== [] && $m[1] === 'MimeType') {
+                        $own  = array_filter(explode(';', trim(explode('=', $line, 2)[1])), static fn (string $type): bool => $type !== '');
+                        $line = 'MimeType=' . implode(';', array_values(array_unique([...$own, ...$mime]))) . ';';
+                    }
                 }
 
                 $out[] = $line;
@@ -150,6 +158,10 @@ final class LinuxTarball
                 if (!isset($seen[$key])) {
                     $out[] = "{$key}={$value}";
                 }
+            }
+
+            if ($mime !== [] && !isset($seen['MimeType'])) {
+                $out[] = 'MimeType=' . implode(';', $mime) . ';';
             }
 
             array_push($out, ...$blank);
@@ -195,7 +207,13 @@ final class LinuxTarball
     {
         $template = Filesystem::read(\dirname(__DIR__, 2) . '/resources/linux/install.sh');
 
+        // Without deep links the markers' lines vanish and the script is what it always was.
+        $links    = $config->deepLinkSchemes !== [];
+        $template = preg_replace($links ? '/^# @DEEPLINKS-(BEGIN|END)@\n/m' : '/^# @DEEPLINKS-BEGIN@\n.*?^# @DEEPLINKS-END@\n\n/ms', '', $template) ?? $template;
+
         return strtr($template, [
+            '@EXEC_ARGS@' => $links ? ' %u' : '',
+            '@SCHEMES@'   => self::shellQuote(implode(' ', $config->deepLinkSchemes)),
             '@APP_ID@'   => self::shellQuote($config->appId),
             '@NAME@'     => self::shellQuote($config->linuxName),
             '@TITLE@'    => self::shellQuote($config->title),

@@ -107,6 +107,8 @@ final readonly class Config
         public ?ShellConfig $shell = null,
         /** the configuration file's real path (the lock file sits beside it) */
         public string $path = '',
+        /** @var list<string> the manifest's `deepLinks.schemes`: empty when the app has no deep links */
+        public array $deepLinkSchemes = [],
     ) {
     }
 
@@ -214,7 +216,46 @@ final readonly class Config
             pkgbuild: isset($linux['pkgbuild']) ? PkgbuildConfig::fromArray(self::object($linux, 'pkgbuild', 'linux')) : null,
             shell: isset($data['shell']) ? ShellConfig::fromArray(self::object($data, 'shell', $real), $root) : null,
             path: $real,
+            deepLinkSchemes: self::deepLinkSchemes($manifest, $manifestPath),
         );
+    }
+
+    /**
+     * The manifest's `deepLinks.schemes`, checked the way the shell checks them (the schema is the
+     * shell's; a scheme that would be refused there is refused here, before it reaches an
+     * Info.plist or a desktop entry).
+     *
+     * @param array<mixed> $manifest
+     * @return list<string>
+     */
+    private static function deepLinkSchemes(array $manifest, string $manifestPath): array
+    {
+        if (!\array_key_exists('deepLinks', $manifest)) {
+            return [];
+        }
+
+        $links = $manifest['deepLinks'];
+
+        if (!\is_array($links) || !isset($links['schemes']) || !\is_array($links['schemes']) || !array_is_list($links['schemes']) || $links['schemes'] === []) {
+            throw new PackagerException("{$manifestPath}: deepLinks.schemes must be a non-empty list of URL schemes.");
+        }
+
+        $reserved = ['about', 'blob', 'data', 'file', 'ftp', 'http', 'https', 'javascript', 'mailto', 'resource', 'view-source', 'ws', 'wss'];
+        $schemes  = [];
+
+        foreach ($links['schemes'] as $scheme) {
+            if (!\is_string($scheme) || preg_match('/^[a-z][a-z0-9+.-]{1,31}$/', $scheme) !== 1 || \in_array($scheme, $reserved, true)) {
+                throw new PackagerException("{$manifestPath}: deepLinks.schemes lists lower-case URL schemes that are not web or built-in ones; got " . json_encode($scheme) . '.');
+            }
+
+            if ($scheme === ($manifest['scheme'] ?? null) || \in_array($scheme, $schemes, true)) {
+                throw new PackagerException("{$manifestPath}: deepLinks.schemes lists '{$scheme}' twice or as the app's own scheme.");
+            }
+
+            $schemes[] = $scheme;
+        }
+
+        return $schemes;
     }
 
     public function runtime(string $name, Platform $platform = Platform::Linux): Runtime

@@ -33,6 +33,11 @@ Read before touching `src/Linux/`, the AppImage assembly, `mksquashfs`/Docker ha
   in `LinuxPackage::SHELL_DEPENDS`; `linux.package.depends` only adds. The maintainer scripts never touch a home
   directory; post-removal deletes `/opt/<name>` on a final removal only. The tests read the packages back with
   `ar`/`tar`/`rpm` when `SHELL_PACKAGER_TEST_NFPM` names an nfpm (CI sets it from `fetch --nfpm`).
+- **Deep links (the manifest's `deepLinks`) change three Linux outputs, and only then**: `desktopEntry()` forces
+  `Exec=<name> %u` and merges `x-scheme-handler/<scheme>` into the app's own `MimeType`; `install.sh` keeps the
+  `%u` (`@EXEC_ARGS@`) and, between its `# @DEEPLINKS-BEGIN@`/`END@` lines, runs `xdg-mime default`. Without schemes
+  those lines are cut out, so the installer and the entry are byte-identical to 0.6.1's (checked 2026-12-04 by
+  diffing both outputs against HEAD~; keep that true).
 - **`linux.replaces`** (grafida/grafida#92) lets `install.sh` remove an earlier build's desktop
   entry and hicolor icons under another id, only when its main `Exec` (field codes dropped, quotes
   removed; an older installer wrote an unquoted path with spaces) ends in `/<linux.name>`. The ids are

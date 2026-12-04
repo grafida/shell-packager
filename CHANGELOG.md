@@ -1,3 +1,7 @@
+shell-packager 0.7.0
+================================================================================
++ Manifest `deepLinks`: the macOS bundle registers the schemes, the Linux desktop entry takes `%u` and claims them
+
 shell-packager 0.6.1
 ================================================================================
 + `macos.infoPlist` may set `CFBundleName`, for an app-menu title shorter than the manifest's

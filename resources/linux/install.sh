@@ -94,11 +94,22 @@ done
 exec_path=$(printf '%s' "$APP_DIR/$NAME" | sed 's/[\\"`$]/\\&/g')
 tmp=$DESKTOP.tmp
 # Only the main entry's Exec; a [Desktop Action …] section keeps its own.
-sed "/^\[Desktop Entry\]/,/^\[/ s|^Exec=.*|Exec=\"$(printf '%s' "$exec_path" | sed 's/[|&]/\\&/g')\"|" "$APP_DIR/$APP_ID.desktop" > "$tmp"
+sed "/^\[Desktop Entry\]/,/^\[/ s|^Exec=.*|Exec=\"$(printf '%s' "$exec_path" | sed 's/[|&]/\\&/g')\"@EXEC_ARGS@|" "$APP_DIR/$APP_ID.desktop" > "$tmp"
 chmod 0644 "$tmp"
 mv "$tmp" "$DESKTOP"
 
 refresh
+
+# @DEEPLINKS-BEGIN@
+# The manifest's deepLinks: make this app the handler of its URL schemes for the current user
+# (best effort: a desktop without xdg-mime keeps the entry's MimeType, which is usually enough).
+SCHEMES=@SCHEMES@
+if command -v xdg-mime >/dev/null 2>&1; then
+    for scheme in $SCHEMES; do
+        xdg-mime default "$APP_ID.desktop" "x-scheme-handler/$scheme" 2>/dev/null || true
+    done
+fi
+# @DEEPLINKS-END@
 
 echo "$TITLE: installed for the current user."
 echo "  Desktop entry: $DESKTOP"
