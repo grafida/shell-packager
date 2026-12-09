@@ -1,35 +1,35 @@
 {
     "_readme": "Written by shell-packager update. Commit it. Do not edit it by hand.",
-    "content-hash": "dc15d5d6209dca88448d11ae82bfa9ae4ff9e450c2ace77d2279adaebcf7b5e8",
+    "content-hash": "e0f023fb8d39b67818e89ee311ebf6c2a6e511032bff08e2ee56e8673d482e79",
     "shell": {
         "repository": "grafida/shell",
-        "constraint": "0.4.3",
-        "version": "0.4.3",
-        "tag": "0.4.3",
+        "constraint": "0.5.0",
+        "version": "0.5.0",
+        "tag": "0.5.0",
         "files": {
             "linux": {
                 "launcher": {
                     "aarch64": {
                         "name": "grafida-launcher-linux-aarch64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-launcher-linux-aarch64",
-                        "sha256": "73807c666d61982bb77352cd2843234c621cd12912254838aec3d18e37f4e4f4"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-launcher-linux-aarch64",
+                        "sha256": "cba64e71fd6292b73a0260969c6eafd6e793fd209fb4a5ed4d1d47adf2b351d2"
                     },
                     "x86_64": {
                         "name": "grafida-launcher-linux-x86_64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-launcher-linux-x86_64",
-                        "sha256": "5c9da3156bddb15853b37059a7579e0e28151e3c4115fcf0af5c5067159c7869"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-launcher-linux-x86_64",
+                        "sha256": "2c94d2def9b8cc953dcd6cc55429f8f64ae4d7fae9e314a695df90c5d59ae114"
                     }
                 },
                 "shell": {
                     "aarch64": {
                         "name": "grafida-shell-linux-aarch64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-shell-linux-aarch64",
-                        "sha256": "c7a1bf0cce4fc1eb550d7b8ee4a3aa5d4bfb09f5d15875363af6297b9354d1b4"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-shell-linux-aarch64",
+                        "sha256": "6aeed53a16de9b1ae7ba9c0748a65dcac2be153a4ea5cb02a43ee39b8d5c7862"
                     },
                     "x86_64": {
                         "name": "grafida-shell-linux-x86_64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-shell-linux-x86_64",
-                        "sha256": "a838598bad8fd7fe1520cd7baa536b1d6eee6b7fccde3d6d6d8bca1136ba1cca"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-shell-linux-x86_64",
+                        "sha256": "bd95412e644c8055af913a3eec0694ddf1e046b0a8b77c91ac3275388551a1f0"
                     }
                 }
             },
@@ -37,13 +37,13 @@
                 "shell": {
                     "aarch64": {
                         "name": "grafida-shell-macos-arm64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-shell-macos-arm64",
-                        "sha256": "82501d0f0afcdf376deb56bfb74acaa8a6c777e16d8977984c76045323f8c666"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-shell-macos-arm64",
+                        "sha256": "49792c42bbd9d150abc0775059a2713687528bd543f2b411361bc51f2d858db2"
                     },
                     "x86_64": {
                         "name": "grafida-shell-macos-x86_64",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-shell-macos-x86_64",
-                        "sha256": "8e0ad9962b8a97edbc386c58bace516781e320de0b8ba2c08d6b1b6229447b0e"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-shell-macos-x86_64",
+                        "sha256": "0d2dd65ffad1d904dcb83fb8c4aaac6ebcdba96cf858e0d9921552f070673621"
                     }
                 }
             },
@@ -51,8 +51,8 @@
                 "shell": {
                     "x86_64": {
                         "name": "grafida-shell-windows-x86_64.exe",
-                        "url": "https://github.com/grafida/shell/releases/download/0.4.3/grafida-shell-windows-x86_64.exe",
-                        "sha256": "cab5131eb375c1db0474b701b203a3cbbe0355bcb263e1f8eed6f08239dbbfb5"
+                        "url": "https://github.com/grafida/shell/releases/download/0.5.0/grafida-shell-windows-x86_64.exe",
+                        "sha256": "17d2d7571652b88acbb4f89076bec7782f5e11ec8ecdfc95a1fa2749c6baa793"
                     }
                 }
             }

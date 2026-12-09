@@ -36,10 +36,10 @@ use Grafida\ShellPackager\Windows\WindowsTree;
 /** `bin/shell-packager`: argument parsing and the commands. */
 final class Cli
 {
-    public const VERSION = '0.7.0';
+    public const VERSION = '0.8.0';
 
     public const USAGE = <<<'TXT'
-        shell-packager 0.7.0: packaging for apps on the Grafida desktop shell
+        shell-packager 0.8.0: packaging for apps on the Grafida desktop shell
         Documentation: https://github.com/grafida/shell/blob/main/docs/user/packaging.md
 
         Usage:
