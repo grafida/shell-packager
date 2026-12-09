@@ -67,11 +67,12 @@ final class WorkerCheck
             return false;
         }
 
-        if ($host === $arch) {
-            return true;
-        }
-
-        return $platform === Platform::Macos && $host === Arch::Aarch64 && $arch === Arch::X86_64 && $rosetta();
+        // The only translated pair: an arm64 Mac running an x86_64 macOS worker. Asked only then.
+        return match ([$host, $arch]) {
+            [Arch::X86_64, Arch::X86_64], [Arch::Aarch64, Arch::Aarch64] => true,
+            [Arch::Aarch64, Arch::X86_64] => $platform === Platform::Macos && $rosetta(),
+            default => false,
+        };
     }
 
     /** True when this arm64 Mac runs x86_64 code, i.e. Rosetta 2 is installed. */
