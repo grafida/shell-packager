@@ -26,6 +26,7 @@ use Grafida\ShellPackager\Process;
  * | `SRCDIR`          | the tree ({@see WindowsTree}) |
  * | `OUTFILE`         | the installer to write |
  * | `APPNAME`         | `windows.name` |
+ * | `APPTITLE`        | the manifest's `title`, which the shell registers as the app's notification name |
  * | `APPID`           | the manifest's `id` |
  * | `APPEXE`          | `<name>.exe`, the shell |
  * | `WORKEREXE`       | `<worker>.exe` |
@@ -52,7 +53,7 @@ use Grafida\ShellPackager\Process;
 final class WindowsInstaller
 {
     /** The defines the packager passes; a configuration may not set these. */
-    public const DEFINES = ['SRCDIR', 'OUTFILE', 'APPNAME', 'APPID', 'APPEXE', 'WORKEREXE', 'WORKERPHAR', 'ICONFILE', 'APPVERSION', 'VIVERSION', 'PUBLISHER', 'SHELL_PACKAGER_SIGN'];
+    public const DEFINES = ['SRCDIR', 'OUTFILE', 'APPNAME', 'APPTITLE', 'APPID', 'APPEXE', 'WORKEREXE', 'WORKERPHAR', 'ICONFILE', 'APPVERSION', 'VIVERSION', 'PUBLISHER', 'SHELL_PACKAGER_SIGN'];
 
     /**
      * Runs makensis; returns the installer's path.
@@ -85,6 +86,7 @@ final class WindowsInstaller
             'SRCDIR'     => self::native($tree),
             'OUTFILE'    => self::native($output),
             'APPNAME'    => $windows->name,
+            'APPTITLE'   => $config->title,
             'APPID'      => $config->appId,
             'APPEXE'     => WindowsTree::shellExe($config),
             'WORKEREXE'  => WindowsTree::workerExe($config),

@@ -83,7 +83,7 @@ Section "Install"
 
   ; The app's notification identity (its AppUserModelID is the manifest id): the shell registers the
   ; same key itself when it is missing, but the installer knows the installed icon.
-  WriteRegStr HKCU "Software\Classes\AppUserModelId\${APPID}" "DisplayName" "${APPNAME}"
+  WriteRegStr HKCU "Software\Classes\AppUserModelId\${APPID}" "DisplayName" "${APPTITLE}"
 !ifdef ICONFILE
   WriteRegStr HKCU "Software\Classes\AppUserModelId\${APPID}" "IconUri" "$INSTDIR\${APPNAME}.ico"
 !endif

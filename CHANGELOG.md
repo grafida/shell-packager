@@ -2,6 +2,7 @@ shell-packager 0.8.0
 ================================================================================
 + Manifest `notifications`: the Linux desktop entry says the app sends notifications (`X-GNOME-UsesNotifications`)
 ~ The sample Windows installer registers the app's notification identity, and removes it on uninstall
++ NSIS define `APPTITLE`: the manifest's `title`, for an installer's own use
 
 shell-packager 0.7.0
 ================================================================================

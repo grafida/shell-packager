@@ -263,8 +263,8 @@ final readonly class Config
 
     /**
      * Whether the manifest opts in to `notifications`: absent is false, an object (`{}` decodes to
-     * `[]`, so an empty array is one) is true. Anything else, or a `sound` that is not a boolean, is
-     * refused the way the shell refuses it.
+     * `[]`, so an empty array is one) is true. Anything else, a `sound` that is not a boolean or any
+     * other member is refused the way the shell refuses it.
      *
      * @param array<mixed> $manifest
      */
@@ -278,6 +278,12 @@ final readonly class Config
 
         if (!\is_array($notifications) || ($notifications !== [] && array_is_list($notifications)) || (\array_key_exists('sound', $notifications) && !\is_bool($notifications['sound']))) {
             throw new PackagerException("{$manifestPath}: notifications must be an object (shell.schema.json).");
+        }
+
+        $unknown = array_keys(array_diff_key($notifications, ['sound' => true]));
+
+        if ($unknown !== []) {
+            throw new PackagerException("{$manifestPath}: notifications has no member " . json_encode((string) $unknown[0]) . ' (shell.schema.json allows only sound).');
         }
 
         return true;

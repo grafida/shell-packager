@@ -70,6 +70,18 @@ final class NotificationsTest extends TestCase
         self::assertSame(['testscheme'], $config->deepLinkSchemes);
     }
 
+    public function testUnknownMembersAreRefused(): void
+    {
+        foreach ([['sounds' => true], ['sound' => true, 'volume' => 3], ['Sound' => false]] as $bad) {
+            try {
+                Fixture::config(manifest: ['notifications' => $bad]);
+                self::fail('accepted ' . json_encode($bad));
+            } catch (PackagerException $e) {
+                self::assertStringContainsString('notifications has no member', $e->getMessage());
+            }
+        }
+    }
+
     public function testMalformedNotificationsAreRefused(): void
     {
         foreach ([true, 'yes', [1], ['sound' => 'loud']] as $bad) {
