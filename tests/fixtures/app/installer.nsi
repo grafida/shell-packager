@@ -80,6 +80,13 @@ Section "Install"
   WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
+
+  ; The app's notification identity (its AppUserModelID is the manifest id): the shell registers the
+  ; same key itself when it is missing, but the installer knows the installed icon.
+  WriteRegStr HKCU "Software\Classes\AppUserModelId\${APPID}" "DisplayName" "${APPNAME}"
+!ifdef ICONFILE
+  WriteRegStr HKCU "Software\Classes\AppUserModelId\${APPID}" "IconUri" "$INSTDIR\${APPNAME}.ico"
+!endif
 SectionEnd
 
 Section "Uninstall"
@@ -96,4 +103,5 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
 !endif
   DeleteRegKey HKCU "${UNINSTKEY}"
+  DeleteRegKey HKCU "Software\Classes\AppUserModelId\${APPID}"
 SectionEnd

@@ -109,6 +109,8 @@ final readonly class Config
         public string $path = '',
         /** @var list<string> the manifest's `deepLinks.schemes`: empty when the app has no deep links */
         public array $deepLinkSchemes = [],
+        /** whether the manifest has `notifications` (the app sends system notifications) */
+        public bool $notifications = false,
     ) {
     }
 
@@ -217,6 +219,7 @@ final readonly class Config
             shell: isset($data['shell']) ? ShellConfig::fromArray(self::object($data, 'shell', $real), $root) : null,
             path: $real,
             deepLinkSchemes: self::deepLinkSchemes($manifest, $manifestPath),
+            notifications: self::notifications($manifest, $manifestPath),
         );
     }
 
@@ -256,6 +259,28 @@ final readonly class Config
         }
 
         return $schemes;
+    }
+
+    /**
+     * Whether the manifest opts in to `notifications`: absent is false, an object (`{}` decodes to
+     * `[]`, so an empty array is one) is true. Anything else, or a `sound` that is not a boolean, is
+     * refused the way the shell refuses it.
+     *
+     * @param array<mixed> $manifest
+     */
+    private static function notifications(array $manifest, string $manifestPath): bool
+    {
+        if (!\array_key_exists('notifications', $manifest)) {
+            return false;
+        }
+
+        $notifications = $manifest['notifications'];
+
+        if (!\is_array($notifications) || ($notifications !== [] && array_is_list($notifications)) || (\array_key_exists('sound', $notifications) && !\is_bool($notifications['sound']))) {
+            throw new PackagerException("{$manifestPath}: notifications must be an object (shell.schema.json).");
+        }
+
+        return true;
     }
 
     public function runtime(string $name, Platform $platform = Platform::Linux): Runtime

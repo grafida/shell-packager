@@ -1,3 +1,8 @@
+shell-packager 0.8.0
+================================================================================
++ Manifest `notifications`: the Linux desktop entry says the app sends notifications (`X-GNOME-UsesNotifications`)
+~ The sample Windows installer registers the app's notification identity, and removes it on uninstall
+
 shell-packager 0.7.0
 ================================================================================
 + Manifest `deepLinks`: the macOS bundle registers the schemes, the Linux desktop entry takes `%u` and claims them

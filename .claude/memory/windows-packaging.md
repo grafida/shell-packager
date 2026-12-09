@@ -15,3 +15,7 @@ Read before touching `src/Windows/`, PE resource editing, Jsign signing or the N
   (digest always, chain with `WINDOWS_SIGN_CAFILE`). The uninstaller is signed by the app's `.nsi`
   through `!uninstfinalize '${SHELL_PACKAGER_SIGN}'`, which runs `windows-sign`; it records what it
   signed in `SHELL_PACKAGER_SIGN_LOG`, and an empty record fails the build.
+- **The sample installer (`tests/fixtures/app/installer.nsi`) writes `HKCU\Software\Classes\AppUserModelId\${APPID}`**
+  (`DisplayName`, and `IconUri` = `$INSTDIR\${APPNAME}.ico` when there is an icon) and deletes it on uninstall: the
+  shell's notifications use the manifest `id` as the AppUserModelID and register the key themselves only when it is
+  missing. There is no `src/Windows/` change; the shell sets no process AppUserModelID, so shortcuts need none either.

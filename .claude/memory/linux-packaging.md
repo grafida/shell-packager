@@ -42,3 +42,7 @@ Read before touching `src/Linux/`, the AppImage assembly, `mksquashfs`/Docker ha
   entry and hicolor icons under another id, only when its main `Exec` (field codes dropped, quotes
   removed; an older installer wrote an unquoted path with spaces) ends in `/<linux.name>`. The ids are
   validated as desktop ids so the script can glob them; the app's own id is refused.
+- **`notifications` in the manifest forces `X-GNOME-UsesNotifications=true` in the desktop entry** (`Config::$notifications`,
+  `LinuxTarball::desktopEntry`), overriding the app's own value; without `notifications` the entry is byte-identical to
+  0.7.0's (`tests/NotificationsTest.php` pins the fixture's output; keep that true). The shell's `desktop-entry`
+  hint is the manifest `id`, so the entry stays `<id>.desktop`.

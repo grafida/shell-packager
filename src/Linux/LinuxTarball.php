@@ -113,6 +113,12 @@ final class LinuxTarball
     {
         // With deep links the launcher is handed the URL (`%u`), and the entry claims the schemes.
         $forced = ['Exec' => $config->linuxName . ($config->deepLinkSchemes === [] ? '' : ' %u'), 'Icon' => $config->appId, 'StartupWMClass' => $config->appId];
+
+        // With notifications GNOME lists the app under Settings → Notifications.
+        if ($config->notifications) {
+            $forced['X-GNOME-UsesNotifications'] = 'true';
+        }
+
         $added  = $forced + ['Name' => $config->title, 'Type' => 'Application'];
         $mime   = array_map(static fn (string $scheme): string => 'x-scheme-handler/' . $scheme, $config->deepLinkSchemes);
         $lines  = preg_split('/\r\n|\n|\r/', rtrim($source));
